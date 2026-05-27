@@ -18,6 +18,14 @@ import ForgotPassword from "@/pages/ForgotPassword";
 import Pricing from "@/pages/Pricing";
 import Admin from "@/pages/Admin";
 import NotFound from "@/pages/not-found";
+import Features from "@/pages/Features";
+import HowItWorks from "@/pages/HowItWorks";
+import About from "@/pages/About";
+import Blog from "@/pages/Blog";
+import Careers from "@/pages/Careers";
+import Docs from "@/pages/Docs";
+import Privacy from "@/pages/Privacy";
+import Terms from "@/pages/Terms";
 import { Leaf } from "lucide-react";
 import { motion } from "framer-motion";
 
@@ -83,6 +91,14 @@ function Router() {
       <Route path="/progress" component={() => <ProtectedRoute component={Progress} />} />
       <Route path="/profile" component={() => <ProtectedRoute component={Profile} />} />
       <Route path="/admin" component={Admin} />
+      <Route path="/features" component={Features} />
+      <Route path="/how-it-works" component={HowItWorks} />
+      <Route path="/about" component={About} />
+      <Route path="/blog" component={Blog} />
+      <Route path="/careers" component={Careers} />
+      <Route path="/docs" component={Docs} />
+      <Route path="/privacy" component={Privacy} />
+      <Route path="/terms" component={Terms} />
       <Route component={NotFound} />
     </Switch>
   );

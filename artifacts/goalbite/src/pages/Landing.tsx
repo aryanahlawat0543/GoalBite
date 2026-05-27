@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { Link } from "wouter";
+import { Link, useLocation } from "wouter";
 import { motion, useScroll, useTransform } from "framer-motion";
 import { 
   Zap, BarChart3, Salad, ChevronRight, Check, Target, Clock, Shield, Star, 
@@ -62,10 +62,10 @@ export default function Landing() {
           </div>
           
           <div className="hidden md:flex items-center gap-8">
-            <a href="#features" className="text-sm font-medium text-slate-600 hover:text-slate-900 transition">Features</a>
-            <a href="#how-it-works" className="text-sm font-medium text-slate-600 hover:text-slate-900 transition">How It Works</a>
-            <a href="#pricing" className="text-sm font-medium text-slate-600 hover:text-slate-900 transition">Pricing</a>
-            <a href="#about" className="text-sm font-medium text-slate-600 hover:text-slate-900 transition">About</a>
+            <Link href="/features" className="text-sm font-medium text-slate-600 hover:text-slate-900 transition">Features</Link>
+            <Link href="/how-it-works" className="text-sm font-medium text-slate-600 hover:text-slate-900 transition">How It Works</Link>
+            <Link href="/pricing" className="text-sm font-medium text-slate-600 hover:text-slate-900 transition">Pricing</Link>
+            <Link href="/about" className="text-sm font-medium text-slate-600 hover:text-slate-900 transition">About</Link>
           </div>
 
           <div className="flex items-center gap-4">
@@ -396,27 +396,27 @@ export default function Landing() {
           <div>
             <h4 className="font-bold text-slate-900 mb-4">Product</h4>
             <ul className="space-y-3">
-              <li><a href="#features" className="text-sm text-slate-500 hover:text-emerald-600 transition">Features</a></li>
-              <li><a href="#how-it-works" className="text-sm text-slate-500 hover:text-emerald-600 transition">How It Works</a></li>
-              <li><a href="#pricing" className="text-sm text-slate-500 hover:text-emerald-600 transition">Pricing</a></li>
+              <li><Link href="/features" className="text-sm text-slate-500 hover:text-emerald-600 transition">Features</Link></li>
+              <li><Link href="/how-it-works" className="text-sm text-slate-500 hover:text-emerald-600 transition">How It Works</Link></li>
+              <li><Link href="/pricing" className="text-sm text-slate-500 hover:text-emerald-600 transition">Pricing</Link></li>
             </ul>
           </div>
           
           <div>
             <h4 className="font-bold text-slate-900 mb-4">Company</h4>
             <ul className="space-y-3">
-              <li><a href="#" className="text-sm text-slate-500 hover:text-emerald-600 transition">About</a></li>
-              <li><a href="#" className="text-sm text-slate-500 hover:text-emerald-600 transition">Blog</a></li>
-              <li><a href="#" className="text-sm text-slate-500 hover:text-emerald-600 transition">Careers</a></li>
+              <li><Link href="/about" className="text-sm text-slate-500 hover:text-emerald-600 transition">About</Link></li>
+              <li><Link href="/blog" className="text-sm text-slate-500 hover:text-emerald-600 transition">Blog</Link></li>
+              <li><Link href="/careers" className="text-sm text-slate-500 hover:text-emerald-600 transition">Careers</Link></li>
             </ul>
           </div>
           
           <div>
             <h4 className="font-bold text-slate-900 mb-4">Resources</h4>
             <ul className="space-y-3">
-              <li><a href="#" className="text-sm text-slate-500 hover:text-emerald-600 transition">Docs</a></li>
-              <li><a href="#" className="text-sm text-slate-500 hover:text-emerald-600 transition">Privacy Policy</a></li>
-              <li><a href="#" className="text-sm text-slate-500 hover:text-emerald-600 transition">Terms of Service</a></li>
+              <li><Link href="/docs" className="text-sm text-slate-500 hover:text-emerald-600 transition">Docs</Link></li>
+              <li><Link href="/privacy" className="text-sm text-slate-500 hover:text-emerald-600 transition">Privacy Policy</Link></li>
+              <li><Link href="/terms" className="text-sm text-slate-500 hover:text-emerald-600 transition">Terms of Service</Link></li>
             </ul>
           </div>
         </div>
