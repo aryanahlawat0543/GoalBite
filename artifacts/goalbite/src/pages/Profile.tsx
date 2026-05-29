@@ -17,6 +17,7 @@ import {
   User, Scale, Target, Activity, Save, Check, Dumbbell, Clock, Info, Flame, Crown, CreditCard, X
 } from "lucide-react";
 import { motion } from "framer-motion";
+import { useTheme } from "@/contexts/ThemeContext";
 
 function Field({ label, children }: { label: string; children: React.ReactNode }) {
   return (
@@ -56,6 +57,7 @@ function SelectButton({
 export default function Profile() {
   const { user, profile, refreshProfile } = useAuth();
   const { isPremium, subscription, openCheckout, cancelSubscription } = useSubscription();
+  const { isDark } = useTheme();
   const [upgLoading, setUpgLoading] = useState(false);
   const [cancelLoading, setCancelLoading] = useState(false);
   const [subError, setSubError] = useState("");
@@ -334,34 +336,34 @@ export default function Profile() {
         </div>
 
         <div className="xl:col-span-1 space-y-6">
-          <div className="bg-slate-900 dark:bg-[#1E293B] border border-slate-800 dark:border-slate-700 rounded-3xl p-6 shadow-xl text-white relative overflow-hidden">
+          <div className="bg-white dark:bg-[#1E293B] border border-slate-200 dark:border-slate-700 rounded-3xl p-6 shadow-xl relative overflow-hidden">
             <div className="absolute top-0 right-0 w-40 h-40 bg-emerald-500/10 rounded-full blur-[60px] pointer-events-none" />
-            <h2 className="text-lg font-bold mb-5 flex items-center gap-3 relative z-10">
-              <div className="w-9 h-9 rounded-xl bg-white/10 flex items-center justify-center border border-white/10">
-                <CreditCard className="w-4 h-4 text-emerald-400" />
+            <h2 className="text-lg font-bold mb-5 flex items-center gap-3 relative z-10 text-slate-900 dark:text-white">
+              <div className="w-9 h-9 rounded-xl bg-emerald-50 dark:bg-white/10 flex items-center justify-center border border-emerald-100 dark:border-white/10">
+                <CreditCard className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
               </div>
               Subscription
             </h2>
 
             {subError && (
-              <p className="text-red-400 text-xs font-semibold mb-3 relative z-10">{subError}</p>
+              <p className="text-red-600 dark:text-red-400 text-xs font-semibold mb-3 relative z-10">{subError}</p>
             )}
 
             {isPremium ? (
               <div className="relative z-10 space-y-4">
-                <div className="flex items-center gap-2 bg-emerald-500/10 border border-emerald-500/20 rounded-xl px-4 py-3">
-                  <Crown className="w-4 h-4 text-emerald-400" />
-                  <span className="text-sm font-bold text-emerald-400">Premium Active</span>
+                <div className="flex items-center gap-2 bg-emerald-50 dark:bg-emerald-500/10 border border-emerald-200 dark:border-emerald-500/20 rounded-xl px-4 py-3">
+                  <Crown className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
+                  <span className="text-sm font-bold text-emerald-700 dark:text-emerald-400">Premium Active</span>
                 </div>
                 {subscription?.activatedAt && (
-                  <p className="text-xs text-slate-400 font-medium">
+                  <p className="text-xs text-slate-600 dark:text-slate-400 font-medium">
                     Active since {new Date(subscription.activatedAt).toLocaleDateString()}
                   </p>
                 )}
                 <button
                   onClick={handleCancel}
                   disabled={cancelLoading}
-                  className="w-full flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-sm font-bold bg-white/5 hover:bg-red-900/20 border border-white/10 hover:border-red-500/30 text-slate-400 hover:text-red-400 transition-all disabled:opacity-60"
+                  className="w-full flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-sm font-bold bg-slate-50 dark:bg-white/5 hover:bg-red-50 dark:hover:bg-red-900/20 border border-slate-200 dark:border-white/10 hover:border-red-200 dark:hover:border-red-500/30 text-slate-600 dark:text-slate-400 hover:text-red-600 dark:hover:text-red-400 transition-all disabled:opacity-60"
                 >
                   {cancelLoading ? (
                     <span className="w-3.5 h-3.5 border-2 border-current/30 border-t-current rounded-full animate-spin" />
@@ -373,12 +375,12 @@ export default function Profile() {
               </div>
             ) : (
               <div className="relative z-10 space-y-4">
-                <div className="flex items-center gap-2 bg-white/5 border border-white/10 rounded-xl px-4 py-3">
-                  <span className="text-sm font-bold text-slate-300">Free Plan</span>
+                <div className="flex items-center gap-2 bg-slate-50 dark:bg-white/5 border border-slate-100 dark:border-white/10 rounded-xl px-4 py-3">
+                  <span className="text-sm font-bold text-slate-700 dark:text-slate-300">Free Plan</span>
                   <span className="ml-auto text-xs text-slate-500 font-medium">3 logs/day limit</span>
                 </div>
                 <div className="text-center">
-                  <p className="text-3xl font-extrabold text-white">₹299<span className="text-base font-semibold text-slate-400">/month</span></p>
+                  <p className="text-3xl font-extrabold text-slate-900 dark:text-white">₹299<span className="text-base font-semibold text-slate-500 dark:text-slate-400">/month</span></p>
                   <p className="text-xs text-slate-500 mt-1 font-medium">Unlimited everything · Cancel anytime</p>
                 </div>
                 <button
@@ -399,49 +401,49 @@ export default function Profile() {
           </div>
 
           {nutrition ? (
-            <div className="bg-slate-900 dark:bg-[#1E293B] border border-slate-800 dark:border-slate-700 rounded-3xl p-6 sm:p-8 shadow-xl text-white relative overflow-hidden">
+            <div className="bg-white dark:bg-[#1E293B] border border-slate-200 dark:border-slate-700 rounded-3xl p-6 sm:p-8 shadow-xl relative overflow-hidden">
               <div className="absolute top-0 right-0 w-64 h-64 bg-emerald-500/10 rounded-full blur-[80px] pointer-events-none" />
               
-              <h2 className="text-xl font-bold mb-8 flex items-center gap-3 relative z-10">
-                <div className="w-10 h-10 rounded-xl bg-white/10 flex items-center justify-center backdrop-blur-sm border border-white/10">
-                  <Activity className="w-5 h-5 text-emerald-400" />
+              <h2 className="text-xl font-bold mb-8 flex items-center gap-3 relative z-10 text-slate-900 dark:text-white">
+                <div className="w-10 h-10 rounded-xl bg-slate-100 dark:bg-white/10 flex items-center justify-center border border-slate-200 dark:border-white/10">
+                  <Activity className="w-5 h-5 text-emerald-600 dark:text-emerald-400" />
                 </div>
                 Your Targets
               </h2>
               
               <div className="grid grid-cols-2 gap-4 mb-8 relative z-10">
-                <div className="col-span-2 bg-white/5 border border-white/10 rounded-2xl p-5 backdrop-blur-sm flex items-center justify-between">
+                <div className="col-span-2 bg-slate-50 dark:bg-white/5 border border-slate-200 dark:border-white/10 rounded-2xl p-5 flex items-center justify-between">
                   <div>
-                    <p className="text-sm font-bold text-slate-400 uppercase tracking-wider mb-1">Calories</p>
-                    <p className="text-3xl font-extrabold text-white">{nutrition.calories} <span className="text-base font-semibold text-slate-400">kcal</span></p>
+                    <p className="text-sm font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider mb-1">Calories</p>
+                    <p className="text-3xl font-extrabold text-slate-900 dark:text-white">{nutrition.calories} <span className="text-base font-semibold text-slate-500 dark:text-slate-400">kcal</span></p>
                   </div>
-                  <Flame className="w-10 h-10 text-orange-400 opacity-80" />
+                  <Flame className="w-10 h-10 text-orange-500 dark:text-orange-400 opacity-80" />
                 </div>
                 
                 {[
-                  { label: "Protein", value: nutrition.protein, color: "purple" },
-                  { label: "Carbs", value: nutrition.carbs, color: "yellow" },
-                  { label: "Fats", value: nutrition.fats, color: "blue" },
-                ].map(({ label, value, color }) => (
-                  <div key={label} className="bg-white/5 border border-white/10 rounded-2xl p-4 backdrop-blur-sm text-center">
-                    <p className="text-2xl font-extrabold text-white mb-1">{value}<span className="text-sm font-semibold text-slate-400 ml-1">g</span></p>
-                    <p className={`text-xs font-bold uppercase tracking-wider text-${color}-400`}>{label}</p>
+                  { label: "Protein", value: nutrition.protein, lightCls: "text-purple-700", darkCls: "text-purple-400" },
+                  { label: "Carbs", value: nutrition.carbs, lightCls: "text-yellow-700", darkCls: "text-yellow-400" },
+                  { label: "Fats", value: nutrition.fats, lightCls: "text-blue-700", darkCls: "text-blue-400" },
+                ].map(({ label, value, lightCls, darkCls }) => (
+                  <div key={label} className="bg-slate-50 dark:bg-white/5 border border-slate-200 dark:border-white/10 rounded-2xl p-4 text-center">
+                    <p className="text-2xl font-extrabold text-slate-900 dark:text-white mb-1">{value}<span className="text-sm font-semibold text-slate-500 dark:text-slate-400 ml-1">g</span></p>
+                    <p className={`text-xs font-bold uppercase tracking-wider ${isDark ? darkCls : lightCls}`}>{label}</p>
                   </div>
                 ))}
               </div>
 
-              <div className="space-y-4 relative z-10 border-t border-white/10 pt-6">
-                <div className="flex justify-between items-center bg-white/5 px-4 py-3 rounded-xl">
-                  <span className="text-sm font-semibold text-slate-400">Basal Metabolic Rate</span>
-                  <span className="font-bold text-white">{nutrition.bmr} kcal</span>
+              <div className="space-y-4 relative z-10 border-t border-slate-200 dark:border-white/10 pt-6">
+                <div className="flex justify-between items-center bg-slate-50 dark:bg-white/5 px-4 py-3 rounded-xl">
+                  <span className="text-sm font-semibold text-slate-600 dark:text-slate-400">Basal Metabolic Rate</span>
+                  <span className="font-bold text-slate-900 dark:text-white">{nutrition.bmr} kcal</span>
                 </div>
-                <div className="flex justify-between items-center bg-white/5 px-4 py-3 rounded-xl">
-                  <span className="text-sm font-semibold text-slate-400">Total Daily Energy</span>
-                  <span className="font-bold text-white">{nutrition.tdee} kcal</span>
+                <div className="flex justify-between items-center bg-slate-50 dark:bg-white/5 px-4 py-3 rounded-xl">
+                  <span className="text-sm font-semibold text-slate-600 dark:text-slate-400">Total Daily Energy</span>
+                  <span className="font-bold text-slate-900 dark:text-white">{nutrition.tdee} kcal</span>
                 </div>
-                <div className="flex justify-between items-center bg-white/5 px-4 py-3 rounded-xl">
-                  <span className="text-sm font-semibold text-slate-400">BMI Category</span>
-                  <span className="font-bold px-2 py-1 rounded bg-white/10" style={{ color: bmiInfo?.color }}>
+                <div className="flex justify-between items-center bg-slate-50 dark:bg-white/5 px-4 py-3 rounded-xl">
+                  <span className="text-sm font-semibold text-slate-600 dark:text-slate-400">BMI Category</span>
+                  <span className="font-bold px-2 py-1 rounded bg-slate-100 dark:bg-white/10" style={{ color: bmiInfo?.color }}>
                     {nutrition.bmi} ({bmiInfo?.label})
                   </span>
                 </div>

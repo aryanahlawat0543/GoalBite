@@ -307,28 +307,28 @@ export default function Progress() {
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        <div className={`lg:col-span-1 rounded-3xl p-6 sm:p-8 shadow-xl relative overflow-hidden border ${isDark ? "bg-slate-900 border-slate-700/50" : "bg-slate-900 border-slate-800"}`}>
+        <div className={`lg:col-span-1 rounded-3xl p-6 sm:p-8 shadow-xl relative overflow-hidden border ${isDark ? "bg-slate-900 border-slate-700/50" : "bg-white border-slate-200"}`}>
           <div className="absolute -bottom-20 -right-20 w-64 h-64 bg-emerald-500/20 rounded-full blur-[80px]" />
 
           <div className="flex items-center gap-3 mb-6 relative z-10">
-            <div className="w-10 h-10 rounded-xl bg-white/10 flex items-center justify-center backdrop-blur-sm border border-white/10">
-              <Plus className="w-5 h-5 text-emerald-400" />
+            <div className={`w-10 h-10 rounded-xl flex items-center justify-center border ${isDark ? "bg-white/10 border-white/10" : "bg-emerald-50 border-emerald-100"}`}>
+              <Plus className={`w-5 h-5 ${isDark ? "text-emerald-400" : "text-emerald-600"}`} />
             </div>
-            <h2 className="text-2xl font-extrabold text-white">Log Today</h2>
+            <h2 className={`text-2xl font-extrabold ${isDark ? "text-white" : "text-slate-900"}`}>Log Today</h2>
           </div>
 
           {!isPremium && (
-            <div className="mb-4 relative z-10 flex items-center justify-between gap-2 bg-white/5 border border-white/10 rounded-xl px-3 py-2">
+            <div className={`mb-4 relative z-10 flex items-center justify-between gap-2 border rounded-xl px-3 py-2 ${isDark ? "bg-white/5 border-white/10" : "bg-slate-50 border-slate-200"}`}>
               <div className="flex items-center gap-2">
-                <Lock className="w-3.5 h-3.5 text-slate-400 shrink-0" />
-                <span className="text-xs font-semibold text-slate-400">
+                <Lock className={`w-3.5 h-3.5 shrink-0 ${isDark ? "text-slate-400" : "text-slate-500"}`} />
+                <span className={`text-xs font-semibold ${isDark ? "text-slate-400" : "text-slate-600"}`}>
                   {todayLogCount}/{FREE_DAILY_LOG_LIMIT} free logs today
                 </span>
               </div>
               {dailyLimitReached && (
                 <button
                   onClick={() => openCheckout().catch(() => {})}
-                  className="flex items-center gap-1 text-xs font-bold text-emerald-400 hover:text-emerald-300 transition-colors"
+                  className={`flex items-center gap-1 text-xs font-bold transition-colors ${isDark ? "text-emerald-400 hover:text-emerald-300" : "text-emerald-600 hover:text-emerald-700"}`}
                 >
                   <Crown className="w-3 h-3" />
                   Upgrade
@@ -339,11 +339,11 @@ export default function Progress() {
 
           {dailyLimitReached ? (
             <div className="relative z-10 flex flex-col items-center justify-center py-10 text-center">
-              <div className="w-14 h-14 rounded-2xl bg-emerald-500/10 border border-emerald-500/20 flex items-center justify-center mb-4">
-                <Crown className="w-7 h-7 text-emerald-400" />
+              <div className={`w-14 h-14 rounded-2xl border flex items-center justify-center mb-4 ${isDark ? "bg-emerald-500/10 border-emerald-500/20" : "bg-emerald-50 border-emerald-200"}`}>
+                <Crown className={`w-7 h-7 ${isDark ? "text-emerald-400" : "text-emerald-600"}`} />
               </div>
-              <h3 className="text-lg font-extrabold text-white mb-2">Daily Limit Reached</h3>
-              <p className="text-sm font-medium text-slate-400 mb-6 max-w-[220px]">
+              <h3 className={`text-lg font-extrabold mb-2 ${isDark ? "text-white" : "text-slate-900"}`}>Daily Limit Reached</h3>
+              <p className={`text-sm font-medium mb-6 max-w-[220px] ${isDark ? "text-slate-400" : "text-slate-600"}`}>
                 Free users can log up to {FREE_DAILY_LOG_LIMIT} entries per day. Upgrade for unlimited logging.
               </p>
               <button
@@ -357,7 +357,7 @@ export default function Progress() {
             </div>
           ) : (
           <>
-          <div className="flex rounded-xl overflow-hidden border border-white/10 mb-6 relative z-10">
+          <div className={`flex rounded-xl overflow-hidden border mb-6 relative z-10 ${isDark ? "border-white/10" : "border-slate-200"}`}>
             {[
               { key: "food" as const, icon: ChefHat, label: "Food Builder" },
               { key: "manual" as const, icon: SlidersHorizontal, label: "Manual" },
@@ -366,7 +366,7 @@ export default function Progress() {
                 key={key}
                 onClick={() => setLogTab(key)}
                 className={`flex-1 flex items-center justify-center gap-1.5 py-2.5 text-xs font-bold transition-colors
-                  ${logTab === key ? "bg-emerald-500 text-white" : "text-slate-400 hover:text-white"}`}
+                  ${logTab === key ? "bg-emerald-500 text-white" : isDark ? "text-slate-400 hover:text-white" : "text-slate-600 hover:text-slate-900"}`}
               >
                 <Icon className="w-3.5 h-3.5" />
                 {label}
@@ -377,7 +377,7 @@ export default function Progress() {
           {logTab === "food" ? (
             <form onSubmit={handleFoodLog} className="space-y-4 relative z-10">
               <div>
-                <label className="block text-xs font-bold text-slate-400 mb-1.5 ml-1">Search Food</label>
+                <label className={`block text-xs font-bold mb-1.5 ml-1 ${isDark ? "text-slate-400" : "text-slate-600"}`}>Search Food</label>
                 <div className="relative">
                   <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-slate-500" />
                   <input
@@ -385,7 +385,7 @@ export default function Progress() {
                     value={foodSearch}
                     onChange={(e) => setFoodSearch(e.target.value)}
                     placeholder="Search 120+ foods..."
-                    className="w-full bg-slate-800/80 border border-slate-700 rounded-xl pl-9 pr-4 py-2.5 text-white placeholder-slate-500 text-sm font-medium focus:outline-none focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20 transition"
+                    className={`w-full border rounded-xl pl-9 pr-4 py-2.5 text-sm font-medium focus:outline-none focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20 transition ${isDark ? "bg-slate-800/80 border-slate-700 text-white placeholder-slate-500" : "bg-slate-50 border-slate-200 text-slate-900 placeholder-slate-400"}`}
                   />
                 </div>
 
@@ -396,7 +396,7 @@ export default function Progress() {
                       type="button"
                       onClick={() => setActiveCategory(key)}
                       className={`px-2.5 py-1 rounded-lg text-xs font-bold transition-colors
-                        ${activeCategory === key ? "bg-emerald-500 text-white" : "bg-slate-800 text-slate-400 hover:text-white border border-slate-700"}`}
+                        ${activeCategory === key ? "bg-emerald-500 text-white" : isDark ? "bg-slate-800 text-slate-400 hover:text-white border border-slate-700" : "bg-slate-100 text-slate-600 hover:text-slate-900 border border-slate-200"}`}
                     >
                       {label}
                     </button>
@@ -409,24 +409,24 @@ export default function Progress() {
                       initial={{ opacity: 0, y: -5 }}
                       animate={{ opacity: 1, y: 0 }}
                       exit={{ opacity: 0, y: -5 }}
-                      className="mt-2 max-h-36 overflow-y-auto rounded-xl border border-slate-700 bg-slate-800 divide-y divide-slate-700/50 custom-scrollbar"
+                      className={`mt-2 max-h-36 overflow-y-auto rounded-xl border custom-scrollbar ${isDark ? "border-slate-700 bg-slate-800 divide-y divide-slate-700/50" : "border-slate-200 bg-white divide-y divide-slate-100"}`}
                     >
                       {searchResults.slice(0, 12).map((food) => (
                         <button
                           key={food.id}
                           type="button"
                           onClick={() => addFood(food)}
-                          className="w-full text-left px-3 py-2 hover:bg-slate-700/60 transition-colors"
+                          className={`w-full text-left px-3 py-2 transition-colors ${isDark ? "hover:bg-slate-700/60" : "hover:bg-slate-50"}`}
                         >
                           <div className="flex items-center justify-between">
                             <div>
-                              <p className="text-xs font-bold text-white leading-none">{food.name}</p>
+                              <p className={`text-xs font-bold leading-none ${isDark ? "text-white" : "text-slate-900"}`}>{food.name}</p>
                               <p className="text-[10px] text-slate-500 mt-0.5">
                                 {food.calories} cal · {food.protein}g P · {food.carbs}g C · {food.fats}g F
-                                <span className="ml-1 text-slate-600">per {food.servingSize} {food.servingUnit}</span>
+                                <span className="ml-1 text-slate-400">per {food.servingSize} {food.servingUnit}</span>
                               </p>
                             </div>
-                            <Plus className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
+                            <Plus className={`w-3.5 h-3.5 shrink-0 ${isDark ? "text-emerald-400" : "text-emerald-600"}`} />
                           </div>
                         </button>
                       ))}
@@ -437,12 +437,12 @@ export default function Progress() {
 
               {addedFoods.length > 0 && (
                 <div className="space-y-2">
-                  <p className="text-xs font-bold text-slate-400 ml-1">Added Foods</p>
+                  <p className={`text-xs font-bold ml-1 ${isDark ? "text-slate-400" : "text-slate-600"}`}>Added Foods</p>
                   <div className="max-h-44 overflow-y-auto space-y-1.5 custom-scrollbar pr-1">
                     {addedFoods.map(({ food, servings }) => (
-                      <div key={food.id} className="flex items-center gap-2 bg-slate-800/60 rounded-xl px-3 py-2 border border-slate-700/50">
+                      <div key={food.id} className={`flex items-center gap-2 rounded-xl px-3 py-2 border ${isDark ? "bg-slate-800/60 border-slate-700/50" : "bg-slate-50 border-slate-200"}`}>
                         <div className="flex-1 min-w-0">
-                          <p className="text-xs font-bold text-white truncate">{food.name}</p>
+                          <p className={`text-xs font-bold truncate ${isDark ? "text-white" : "text-slate-900"}`}>{food.name}</p>
                           <p className="text-[10px] text-slate-500">
                             {Math.round(food.calories * servings)} cal · {Math.round(food.protein * servings * 10) / 10}P · {Math.round(food.carbs * servings * 10) / 10}C · {Math.round(food.fats * servings * 10) / 10}F
                           </p>
@@ -451,7 +451,7 @@ export default function Progress() {
                           <button
                             type="button"
                             onClick={() => updateServings(food.id, String(Math.max(0.5, servings - 0.5)))}
-                            className="w-5 h-5 rounded-md bg-slate-700 text-slate-300 flex items-center justify-center text-xs font-bold hover:bg-slate-600"
+                            className={`w-5 h-5 rounded-md flex items-center justify-center text-xs font-bold ${isDark ? "bg-slate-700 text-slate-300 hover:bg-slate-600" : "bg-slate-200 text-slate-700 hover:bg-slate-300"}`}
                           >-</button>
                           <input
                             type="number"
@@ -459,17 +459,17 @@ export default function Progress() {
                             step="0.5"
                             value={servings}
                             onChange={(e) => updateServings(food.id, e.target.value)}
-                            className="w-10 text-center bg-slate-700 border border-slate-600 rounded-md text-xs font-bold text-white focus:outline-none focus:border-emerald-500"
+                            className={`w-10 text-center rounded-md text-xs font-bold focus:outline-none focus:border-emerald-500 ${isDark ? "bg-slate-700 border border-slate-600 text-white" : "bg-white border border-slate-300 text-slate-900"}`}
                           />
                           <button
                             type="button"
                             onClick={() => updateServings(food.id, String(servings + 0.5))}
-                            className="w-5 h-5 rounded-md bg-slate-700 text-slate-300 flex items-center justify-center text-xs font-bold hover:bg-slate-600"
+                            className={`w-5 h-5 rounded-md flex items-center justify-center text-xs font-bold ${isDark ? "bg-slate-700 text-slate-300 hover:bg-slate-600" : "bg-slate-200 text-slate-700 hover:bg-slate-300"}`}
                           >+</button>
                           <button
                             type="button"
                             onClick={() => removeFood(food.id)}
-                            className="w-5 h-5 rounded-md bg-red-900/30 text-red-400 flex items-center justify-center hover:bg-red-900/50"
+                            className={`w-5 h-5 rounded-md flex items-center justify-center ${isDark ? "bg-red-900/30 text-red-400 hover:bg-red-900/50" : "bg-red-50 text-red-600 hover:bg-red-100"}`}
                           >
                             <X className="w-3 h-3" />
                           </button>
@@ -478,13 +478,13 @@ export default function Progress() {
                     ))}
                   </div>
 
-                  <div className="bg-emerald-900/20 border border-emerald-700/30 rounded-xl px-4 py-3">
-                    <p className="text-xs font-bold text-emerald-400 mb-1">Today's Totals</p>
+                  <div className={`border rounded-xl px-4 py-3 ${isDark ? "bg-emerald-900/20 border-emerald-700/30" : "bg-emerald-50 border-emerald-200"}`}>
+                    <p className={`text-xs font-bold mb-1 ${isDark ? "text-emerald-400" : "text-emerald-700"}`}>Today's Totals</p>
                     <div className="flex gap-3 text-xs font-bold">
-                      <span className="text-white">{foodTotals.calories} <span className="text-slate-400 font-medium">kcal</span></span>
-                      <span className="text-purple-400">{foodTotals.protein}g P</span>
-                      <span className="text-yellow-400">{foodTotals.carbs}g C</span>
-                      <span className="text-slate-300">{foodTotals.fats}g F</span>
+                      <span className={isDark ? "text-white" : "text-slate-900"}>{foodTotals.calories} <span className={`font-medium ${isDark ? "text-slate-400" : "text-slate-600"}`}>kcal</span></span>
+                      <span className={isDark ? "text-purple-400" : "text-purple-700"}>{foodTotals.protein}g P</span>
+                      <span className={isDark ? "text-yellow-400" : "text-yellow-700"}>{foodTotals.carbs}g C</span>
+                      <span className={isDark ? "text-slate-300" : "text-slate-700"}>{foodTotals.fats}g F</span>
                     </div>
                   </div>
                 </div>
@@ -497,14 +497,14 @@ export default function Progress() {
                   { key: "fbWater", label: "Water", type: "number", placeholder: "glasses", value: fbWater, onChange: setFbWater },
                 ].map(({ key, label, type, placeholder, value, onChange }) => (
                   <div key={key} className={key === "fbDate" ? "col-span-2" : "col-span-1"}>
-                    <label className="block text-xs font-bold text-slate-400 mb-1.5 ml-1">{label}</label>
+                    <label className={`block text-xs font-bold mb-1.5 ml-1 ${isDark ? "text-slate-400" : "text-slate-600"}`}>{label}</label>
                     <input
                       type={type}
                       value={value}
                       onChange={(e) => onChange(e.target.value)}
                       placeholder={placeholder}
                       step={type === "number" ? "0.1" : undefined}
-                      className="w-full bg-slate-800/80 border border-slate-700 rounded-xl px-4 py-3 text-white placeholder-slate-500 text-sm font-medium focus:outline-none focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20 transition box-border"
+                      className={`w-full border rounded-xl px-4 py-3 text-sm font-medium focus:outline-none focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20 transition box-border ${isDark ? "bg-slate-800/80 border-slate-700 text-white placeholder-slate-500" : "bg-slate-50 border-slate-200 text-slate-900 placeholder-slate-400"}`}
                     />
                   </div>
                 ))}
@@ -527,7 +527,7 @@ export default function Progress() {
                 <motion.div
                   initial={{ opacity: 0, y: -5 }}
                   animate={{ opacity: 1, y: 0 }}
-                  className={`text-sm font-bold text-center ${msg.includes("Failed") ? "text-red-400" : "text-emerald-400"}`}
+                  className={`text-sm font-bold text-center ${msg.includes("Failed") ? (isDark ? "text-red-400" : "text-red-600") : (isDark ? "text-emerald-400" : "text-emerald-600")}`}
                 >
                   {msg}
                 </motion.div>
@@ -546,14 +546,14 @@ export default function Progress() {
                   { key: "fats", label: "Fats", type: "number", placeholder: "g" },
                 ].map(({ key, label, type, placeholder }) => (
                   <div key={key} className={key === "date" ? "col-span-2" : "col-span-1"}>
-                    <label className="block text-xs font-bold text-slate-400 mb-1.5 ml-1">{label}</label>
+                    <label className={`block text-xs font-bold mb-1.5 ml-1 ${isDark ? "text-slate-400" : "text-slate-600"}`}>{label}</label>
                     <input
                       type={type}
                       value={form[key as keyof typeof form]}
                       onChange={(e) => setForm({ ...form, [key]: e.target.value })}
                       placeholder={placeholder}
                       step={type === "number" ? "0.1" : undefined}
-                      className="w-full bg-slate-800/80 border border-slate-700 rounded-xl px-4 py-3 text-white placeholder-slate-500 text-sm font-medium focus:outline-none focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20 transition box-border"
+                      className={`w-full border rounded-xl px-4 py-3 text-sm font-medium focus:outline-none focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20 transition box-border ${isDark ? "bg-slate-800/80 border-slate-700 text-white placeholder-slate-500" : "bg-slate-50 border-slate-200 text-slate-900 placeholder-slate-400"}`}
                     />
                   </div>
                 ))}
@@ -570,7 +570,7 @@ export default function Progress() {
                 <motion.div
                   initial={{ opacity: 0, y: -5 }}
                   animate={{ opacity: 1, y: 0 }}
-                  className={`text-sm font-bold text-center ${msg.includes("Failed") ? "text-red-400" : "text-emerald-400"}`}
+                  className={`text-sm font-bold text-center ${msg.includes("Failed") ? (isDark ? "text-red-400" : "text-red-600") : (isDark ? "text-emerald-400" : "text-emerald-600")}`}
                 >
                   {msg}
                 </motion.div>

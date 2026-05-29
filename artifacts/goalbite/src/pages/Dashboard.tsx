@@ -261,17 +261,17 @@ export default function Dashboard() {
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         <Link
           href="/diet-planner"
-          className="block bg-gradient-to-br from-slate-900 to-slate-800 dark:from-slate-800 dark:to-slate-900 rounded-3xl p-8 shadow-md hover:shadow-xl transition-all duration-300 hover:-translate-y-1 relative overflow-hidden group"
+          className="block bg-gradient-to-br from-emerald-600 to-teal-800 dark:from-slate-800 dark:to-slate-900 rounded-3xl p-8 shadow-md hover:shadow-xl transition-all duration-300 hover:-translate-y-1 relative overflow-hidden group"
         >
-          <div className="absolute top-0 right-0 w-64 h-64 bg-emerald-500/20 rounded-full blur-[80px] group-hover:bg-emerald-500/30 transition-colors" />
+          <div className="absolute top-0 right-0 w-64 h-64 bg-white/10 rounded-full blur-[80px] group-hover:bg-white/20 transition-colors" />
           <div className="relative z-10">
             <div className="flex items-center gap-4 mb-6">
               <div className="w-12 h-12 rounded-xl bg-white/10 backdrop-blur-md border border-white/20 flex items-center justify-center">
-                <Zap className="w-6 h-6 text-emerald-400" />
+                <Zap className="w-6 h-6 text-white/90 dark:text-emerald-400" />
               </div>
               <h3 className="text-2xl font-bold text-white">Generate Plan</h3>
             </div>
-            <p className="text-slate-300 text-base font-medium mb-8 leading-relaxed max-w-sm">
+            <p className="text-emerald-100 dark:text-slate-300 text-base font-medium mb-8 leading-relaxed max-w-sm">
               Get a smart, personalized meal plan based on your exact goals, preferences, and macro targets.
             </p>
             <div className="inline-flex items-center gap-2 px-5 py-2.5 bg-white text-slate-900 rounded-full font-bold text-sm">
