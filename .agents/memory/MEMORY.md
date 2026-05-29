@@ -1,0 +1,1 @@
+- [GoalBite theme system](goalbite-theme.md) — dark mode uses `.dark` class on `<html>`; public pages are intentionally light-only; dynamic Tailwind color classes require explicit class maps.
