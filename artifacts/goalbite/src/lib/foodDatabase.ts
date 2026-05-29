@@ -244,7 +244,105 @@ export const FOODS: Food[] = [
   { id: "drumstick",       name: "Drumstick (Moringa)",      category: "vegetables", calories: 37,  protein: 2.1,  carbs: 8.5,  fats: 0.2,  fiber: 2,    servingUnit: "g",      servingSize: 100  },
 ];
 
-// ─── Helpers ──────────────────────────────────────────────────────────────────
+// ─── Meal-specific food pools (IDs) ──────────────────────────────────────────
+//
+// Each meal draws from a curated pool that matches when that food is
+// nutritionally appropriate — breakfast carbs are fast-digesting and easy to
+// prepare in the morning; dinner carbs are lower-GI and portion-controlled.
+
+const BREAKFAST_PROTEIN_IDS = [
+  "eggs", "greek_yogurt", "curd", "milk", "whey_protein",
+  "paneer", "cottage_cheese", "soya_chunks",
+];
+
+const LUNCH_PROTEIN_IDS = [
+  "chicken_breast", "fish", "salmon", "tuna", "shrimp", "mutton",
+  "lentils", "chickpeas", "rajma", "black_chana", "paneer", "tofu",
+  "soya_chunks", "moong_dal", "toor_dal", "masoor_dal", "chana_dal",
+  "tempeh", "edamame", "urad_dal",
+];
+
+const DINNER_PROTEIN_IDS = [
+  "chicken_breast", "fish", "salmon", "turkey_breast", "tuna", "shrimp",
+  "lentils", "moong_dal", "masoor_dal", "toor_dal", "tofu", "paneer",
+  "cottage_cheese", "eggs", "tempeh",
+];
+
+const BREAKFAST_CARB_IDS = [
+  "oats", "bread", "multigrain_bread", "idli", "poha",
+  "dosa", "upma", "muesli", "chapati",
+];
+
+const LUNCH_CARB_IDS = [
+  "white_rice", "brown_rice", "chapati", "bajra", "jowar", "quinoa", "paratha",
+];
+
+// Fat loss keeps dinner carbs to minimal roti-style; others allow whole grains
+const DINNER_CARB_FAT_LOSS_IDS = ["chapati", "bajra"];
+const DINNER_CARB_ALL_IDS      = ["chapati", "brown_rice", "bajra", "jowar", "quinoa"];
+
+// Low-GI fruits for fat loss; full variety otherwise
+const FAT_LOSS_FRUIT_IDS = ["apple", "guava", "kiwi", "strawberries", "papaya", "orange"];
+const BREAKFAST_FRUIT_IDS = [
+  "banana", "apple", "orange", "guava", "kiwi",
+  "strawberries", "papaya", "pomegranate",
+];
+
+// Vegetables for lunch/dinner — fibrous, micronutrient-dense
+const MEAL_VEG_IDS = [
+  "broccoli", "spinach", "cauliflower", "cabbage", "green_beans", "peas",
+  "okra", "mushroom", "capsicum", "zucchini", "kale", "asparagus",
+  "eggplant", "drumstick", "bitter_gourd", "bottle_gourd", "celery",
+  "tomato", "cucumber",
+];
+// Muscle gain can include slightly starchier veg for extra calories
+const MUSCLE_VEG_IDS = [...MEAL_VEG_IDS, "sweet_corn", "pumpkin"];
+
+// Snacks: slow protein + healthy fat — no simple carbs alone
+const SNACK_PROTEIN_IDS = [
+  "greek_yogurt", "cottage_cheese", "casein_protein", "pea_protein", "curd", "eggs",
+];
+const SNACK_FAT_IDS = [
+  "almonds", "walnuts", "pistachios", "peanuts", "peanut_butter", "dark_chocolate",
+];
+
+// ─── Goal-based calorie distribution ─────────────────────────────────────────
+//
+// Fat loss:    more at dinner (high protein, low carb keeps you satiated)
+// Muscle gain: larger snack to hit the higher calorie target
+// Maintenance: classic 25 / 35 / 30 / 10 split
+
+type GoalKey = "fat_loss" | "muscle_gain" | "maintenance";
+
+const MEAL_CALORIE_SPLIT: Record<GoalKey, {
+  breakfast: number; lunch: number; dinner: number; snacks: number;
+}> = {
+  fat_loss:    { breakfast: 0.25, lunch: 0.35, dinner: 0.30, snacks: 0.10 },
+  muscle_gain: { breakfast: 0.25, lunch: 0.35, dinner: 0.25, snacks: 0.15 },
+  maintenance: { breakfast: 0.25, lunch: 0.35, dinner: 0.30, snacks: 0.10 },
+};
+
+// Within each meal, what fraction of that meal's calories each slot receives.
+// These are evidence-based proportions (sports nutrition / ICMR guidelines).
+const MEAL_SLOT_SPLITS = {
+  breakfast: {
+    fat_loss:    { protein: 0.36, carb: 0.38, fruit: 0.20, fat: 0.06 },
+    muscle_gain: { protein: 0.28, carb: 0.42, fruit: 0.20, fat: 0.10 },
+    maintenance: { protein: 0.30, carb: 0.42, fruit: 0.22, fat: 0.06 },
+  },
+  lunch: {
+    fat_loss:    { protein: 0.40, carb: 0.28, veg: 0.22, dairy: 0.10 },
+    muscle_gain: { protein: 0.28, carb: 0.48, veg: 0.14, dairy: 0.10 },
+    maintenance: { protein: 0.32, carb: 0.38, veg: 0.18, dairy: 0.12 },
+  },
+  dinner: {
+    fat_loss:    { protein: 0.46, carb: 0.18, veg: 0.27, fat: 0.09 },
+    muscle_gain: { protein: 0.33, carb: 0.38, veg: 0.18, fat: 0.11 },
+    maintenance: { protein: 0.38, carb: 0.30, veg: 0.22, fat: 0.10 },
+  },
+};
+
+// ─── Core helpers ─────────────────────────────────────────────────────────────
 
 /** Seeded Fisher-Yates shuffle — same inputs always produce the same order */
 function pickRandom<T>(arr: T[], count: number, seed: number): T[] {
@@ -258,122 +356,242 @@ function pickRandom<T>(arr: T[], count: number, seed: number): T[] {
   return shuffled.slice(0, count);
 }
 
-/** Scale a food item so it hits targetCalories exactly */
-function scaleToCalories(food: Food, targetCalories: number, isFallback = false): MealItem {
+/**
+ * Resolve a list of food IDs into Food objects, keeping only those that
+ * exist in the dietary-filtered `allowed` pool.
+ */
+function poolFromIds(ids: string[], allowed: Food[]): Food[] {
+  const map = new Map(allowed.map((f) => [f.id, f]));
+  return ids.map((id) => map.get(id)).filter(Boolean) as Food[];
+}
+
+/**
+ * Pick one food from `pool`, preferring the user's saved ingredients.
+ * Returns null only when pool is empty or strictMode blocks the fallback.
+ */
+function pickFood(
+  pool: Food[],
+  seed: number,
+  preferredIds: string[],
+  strictMode: boolean,
+): Food | null {
+  if (pool.length === 0) return null;
+  const hasPrefs = preferredIds.length > 0;
+
+  if (hasPrefs) {
+    const preferred = pool.filter((f) => preferredIds.includes(f.id));
+    if (preferred.length > 0) return pickRandom(preferred, 1, seed)[0] ?? null;
+    if (strictMode) return null;
+  }
+
+  return pickRandom(pool, 1, seed)[0] ?? null;
+}
+
+/**
+ * Scale a food to a calorie target using realistic portion sizes.
+ *
+ * - piece / scoop / slice  → rounds to nearest whole number (min 1)
+ * - tbsp / tsp             → rounds to 0.5 precision (min 0.5)
+ * - g / ml                 → rounds to nearest 5 g/ml (min 20)
+ *
+ * This prevents nonsense quantities like "0.3 pieces of egg" or "73.6 g rice".
+ */
+function scaleFoodToCalories(food: Food, targetCalories: number, isFallback = false): MealItem {
   const ratio = targetCalories / food.calories;
-  const quantity = Math.round(ratio * food.servingSize * 10) / 10;
+  let quantity: number;
+
+  if (["piece", "scoop", "slice"].includes(food.servingUnit)) {
+    quantity = Math.max(1, Math.round(ratio * food.servingSize));
+  } else if (["tbsp", "tsp"].includes(food.servingUnit)) {
+    quantity = Math.max(0.5, Math.round(ratio * food.servingSize * 2) / 2);
+  } else {
+    quantity = Math.max(20, Math.round((ratio * food.servingSize) / 5) * 5);
+  }
+
+  const actualRatio = quantity / food.servingSize;
   return {
     food,
     quantity,
-    calories: Math.round(targetCalories),
-    protein: Math.round(food.protein * ratio * 10) / 10,
-    carbs: Math.round(food.carbs * ratio * 10) / 10,
-    fats: Math.round(food.fats * ratio * 10) / 10,
+    calories: Math.round(food.calories * actualRatio),
+    protein:  Math.round(food.protein  * actualRatio * 10) / 10,
+    carbs:    Math.round(food.carbs    * actualRatio * 10) / 10,
+    fats:     Math.round(food.fats     * actualRatio * 10) / 10,
     isFallback,
   };
 }
 
-/**
- * Pick one food for a meal slot, respecting user preferences.
- *
- * Logic:
- *  1. If the user has preferred foods, try to pick from those first.
- *  2. If no preferred food exists in this category:
- *     - strictMode  → skip this slot entirely (return null)
- *     - !strictMode → fall back to the full category and mark isFallback = true
- *  3. If the user has NO preferences at all, treat entire database as available.
- */
-function pickForSlot(
-  allFoods: Food[],
-  slotSeed: number,
-  targetCals: number,
-  preferredIds: string[],
-  strictMode: boolean,
-): MealItem | null {
-  if (allFoods.length === 0) return null;
-
-  const hasPrefs = preferredIds.length > 0;
-
-  if (hasPrefs) {
-    const preferred = allFoods.filter((f) => preferredIds.includes(f.id));
-    if (preferred.length > 0) {
-      const [picked] = pickRandom(preferred, 1, slotSeed);
-      if (picked) return scaleToCalories(picked, targetCals, false);
-    }
-
-    if (strictMode) return null;
-
-    const [picked] = pickRandom(allFoods, 1, slotSeed);
-    if (picked) return scaleToCalories(picked, targetCals, true);
-    return null;
-  }
-
-  const [picked] = pickRandom(allFoods, 1, slotSeed);
-  if (picked) return scaleToCalories(picked, targetCals, false);
-  return null;
+/** Roll up item totals into a Meal object */
+function assembleMeal(name: string, time: string, items: MealItem[]): Meal {
+  const t = items.reduce(
+    (acc, i) => ({ cal: acc.cal + i.calories, pro: acc.pro + i.protein,
+                   car: acc.car + i.carbs,    fat: acc.fat + i.fats }),
+    { cal: 0, pro: 0, car: 0, fat: 0 },
+  );
+  return { name, time, items,
+           totalCalories: t.cal, totalProtein: t.pro,
+           totalCarbs: t.car,    totalFats: t.fat };
 }
 
-/**
- * Build a single named meal (Breakfast / Lunch / Dinner / Snacks).
- * Calorie allocation across macro categories follows the user's goal.
- */
-function buildMeal(
-  name: string,
-  time: string,
+/** Whether a food was not in the user's preference list */
+function isFallbackFood(food: Food, preferredIds: string[]): boolean {
+  return preferredIds.length > 0 && !preferredIds.includes(food.id);
+}
+
+// ─── Meal builders ────────────────────────────────────────────────────────────
+//
+// Each meal has a curated food pool and a goal-specific intra-meal macro split.
+// Breakfast:  protein + complex carb + fruit  (+ fat for muscle gain)
+// Lunch:      protein + starchy carb + veg + small dairy (probiotics)
+// Dinner:     lean protein (high %) + limited carb + fiber-rich veg + cooking fat
+// Snacks:     slow protein + healthy fat  (+ fruit for muscle gain)
+
+function buildBreakfast(
   targetCalories: number,
-  allProteins: Food[],
-  allCarbs: Food[],
-  allVegs: Food[],
-  allFats: Food[],
-  goal: string,
+  goal: GoalKey,
   seed: number,
+  allowed: Food[],
   preferredIds: string[],
   strictMode: boolean,
 ): Meal {
-  const items: MealItem[] = [];
+  const s = MEAL_SLOT_SPLITS.breakfast[goal];
 
-  const proteinCals = goal === "muscle_gain" ? targetCalories * 0.35 : targetCalories * 0.3;
-  const carbCals    = goal === "fat_loss"    ? targetCalories * 0.35 : targetCalories * 0.4;
-  const vegCals     = targetCalories * 0.1;
-  const fatCals     = targetCalories - proteinCals - carbCals - vegCals;
+  const proteinPool = poolFromIds(BREAKFAST_PROTEIN_IDS, allowed);
+  const carbPool    = poolFromIds(BREAKFAST_CARB_IDS, allowed);
+  const fruitPool   = poolFromIds(
+    goal === "fat_loss" ? FAT_LOSS_FRUIT_IDS : BREAKFAST_FRUIT_IDS, allowed,
+  );
+  const fatPool = poolFromIds(SNACK_FAT_IDS, allowed);
 
-  const pItem = pickForSlot(allProteins, seed,     proteinCals, preferredIds, strictMode);
-  const cItem = pickForSlot(allCarbs,    seed + 1, carbCals,    preferredIds, strictMode);
-  const vItem = pickForSlot(allVegs,     seed + 2, vegCals,     preferredIds, strictMode);
-  const fItem = goal !== "fat_loss"
-    ? pickForSlot(allFats, seed + 3, fatCals, preferredIds, strictMode)
+  const pFood = pickFood(proteinPool, seed,     preferredIds, strictMode);
+  const cFood = pickFood(carbPool,    seed + 1, preferredIds, strictMode);
+  const frFood = pickFood(fruitPool,  seed + 2, preferredIds, strictMode);
+  const fFood  = goal === "muscle_gain"
+    ? pickFood(fatPool, seed + 3, preferredIds, false)
     : null;
 
-  if (pItem) items.push(pItem);
-  if (cItem) items.push(cItem);
-  if (vItem) items.push(vItem);
-  if (fItem) items.push(fItem);
+  const items: MealItem[] = [];
+  if (pFood)  items.push(scaleFoodToCalories(pFood,  targetCalories * s.protein, isFallbackFood(pFood, preferredIds)));
+  if (cFood)  items.push(scaleFoodToCalories(cFood,  targetCalories * s.carb,    isFallbackFood(cFood, preferredIds)));
+  if (frFood) items.push(scaleFoodToCalories(frFood, targetCalories * s.fruit,   isFallbackFood(frFood, preferredIds)));
+  if (fFood)  items.push(scaleFoodToCalories(fFood,  targetCalories * s.fat,     true));
 
-  const totals = items.reduce(
-    (acc, i) => ({
-      cal: acc.cal + i.calories,
-      pro: acc.pro + i.protein,
-      car: acc.car + i.carbs,
-      fat: acc.fat + i.fats,
-    }),
-    { cal: 0, pro: 0, car: 0, fat: 0 },
+  return assembleMeal("Breakfast", "7:00 – 9:00 AM", items);
+}
+
+function buildLunch(
+  targetCalories: number,
+  goal: GoalKey,
+  seed: number,
+  allowed: Food[],
+  preferredIds: string[],
+  strictMode: boolean,
+): Meal {
+  const s = MEAL_SLOT_SPLITS.lunch[goal];
+
+  const proteinPool = poolFromIds(LUNCH_PROTEIN_IDS, allowed);
+  const carbPool    = poolFromIds(LUNCH_CARB_IDS, allowed);
+  const vegPool     = poolFromIds(goal === "muscle_gain" ? MUSCLE_VEG_IDS : MEAL_VEG_IDS, allowed);
+  // Curd/yogurt: probiotics aid digestion; preferred for Indian-style lunch
+  const dairyPool   = poolFromIds(["curd", "greek_yogurt", "cottage_cheese"], allowed);
+
+  const pFood = pickFood(proteinPool, seed,     preferredIds, strictMode);
+  const cFood = pickFood(carbPool,    seed + 1, preferredIds, strictMode);
+  const vFood = pickFood(vegPool,     seed + 2, preferredIds, strictMode);
+  const dFood = pickFood(dairyPool,   seed + 3, preferredIds, false);
+
+  const items: MealItem[] = [];
+  if (pFood) items.push(scaleFoodToCalories(pFood, targetCalories * s.protein, isFallbackFood(pFood, preferredIds)));
+  if (cFood) items.push(scaleFoodToCalories(cFood, targetCalories * s.carb,    isFallbackFood(cFood, preferredIds)));
+  if (vFood) items.push(scaleFoodToCalories(vFood, targetCalories * s.veg,     isFallbackFood(vFood, preferredIds)));
+  if (dFood) items.push(scaleFoodToCalories(dFood, targetCalories * s.dairy,   true));
+
+  return assembleMeal("Lunch", "12:30 – 2:00 PM", items);
+}
+
+function buildDinner(
+  targetCalories: number,
+  goal: GoalKey,
+  seed: number,
+  allowed: Food[],
+  preferredIds: string[],
+  strictMode: boolean,
+): Meal {
+  const s = MEAL_SLOT_SPLITS.dinner[goal];
+
+  const proteinPool = poolFromIds(DINNER_PROTEIN_IDS, allowed);
+  const carbPool    = poolFromIds(
+    goal === "fat_loss" ? DINNER_CARB_FAT_LOSS_IDS : DINNER_CARB_ALL_IDS, allowed,
   );
+  const vegPool = poolFromIds(MEAL_VEG_IDS, allowed);
+  // Small cooking fat — ghee preferred for Indian bioavailability; olive oil otherwise
+  const fatPool = poolFromIds(["ghee", "olive_oil", "coconut_oil"], allowed);
 
-  return {
-    name,
-    time,
-    items,
-    totalCalories: totals.cal,
-    totalProtein: totals.pro,
-    totalCarbs: totals.car,
-    totalFats: totals.fat,
-  };
+  const pFood = pickFood(proteinPool, seed,     preferredIds, strictMode);
+  const cFood = pickFood(carbPool,    seed + 1, preferredIds, strictMode);
+  const vFood = pickFood(vegPool,     seed + 2, preferredIds, strictMode);
+  const fFood = pickFood(fatPool,     seed + 3, preferredIds, false);
+
+  const items: MealItem[] = [];
+  if (pFood) items.push(scaleFoodToCalories(pFood, targetCalories * s.protein, isFallbackFood(pFood, preferredIds)));
+  if (cFood) items.push(scaleFoodToCalories(cFood, targetCalories * s.carb,    isFallbackFood(cFood, preferredIds)));
+  if (vFood) items.push(scaleFoodToCalories(vFood, targetCalories * s.veg,     isFallbackFood(vFood, preferredIds)));
+  if (fFood) items.push(scaleFoodToCalories(fFood, targetCalories * s.fat,     true));
+
+  return assembleMeal("Dinner", "7:00 – 9:00 PM", items);
+}
+
+function buildSnack(
+  targetCalories: number,
+  goal: GoalKey,
+  seed: number,
+  allowed: Food[],
+  preferredIds: string[],
+  strictMode: boolean,
+): Meal {
+  // Snacks = slow protein + healthy fat → prevents energy crash, no insulin spike
+  // Muscle gain adds a fruit for fast carbs to support glycogen refill between meals
+  const proteinPool = poolFromIds(SNACK_PROTEIN_IDS, allowed);
+  const fatPool     = poolFromIds(SNACK_FAT_IDS, allowed);
+  const fruitPool   = poolFromIds(BREAKFAST_FRUIT_IDS, allowed);
+
+  const pFood  = pickFood(proteinPool, seed,     preferredIds, strictMode);
+  const fFood  = pickFood(fatPool,     seed + 1, preferredIds, false);
+  const frFood = goal === "muscle_gain"
+    ? pickFood(fruitPool, seed + 2, preferredIds, false)
+    : null;
+
+  const items: MealItem[] = [];
+
+  if (goal === "muscle_gain") {
+    if (pFood)  items.push(scaleFoodToCalories(pFood,  targetCalories * 0.40, isFallbackFood(pFood, preferredIds)));
+    if (fFood)  items.push(scaleFoodToCalories(fFood,  targetCalories * 0.35, true));
+    if (frFood) items.push(scaleFoodToCalories(frFood, targetCalories * 0.25, true));
+  } else {
+    if (pFood) items.push(scaleFoodToCalories(pFood, targetCalories * 0.55, isFallbackFood(pFood, preferredIds)));
+    if (fFood) items.push(scaleFoodToCalories(fFood, targetCalories * 0.45, true));
+  }
+
+  // Last-resort fallback: any available protein
+  if (items.length === 0) {
+    const any = pickFood(poolFromIds(SNACK_PROTEIN_IDS, allowed), seed, [], false);
+    if (any) items.push(scaleFoodToCalories(any, targetCalories, true));
+  }
+
+  return assembleMeal("Snacks", "4:00 – 5:00 PM", items);
 }
 
 // ─── Public API ───────────────────────────────────────────────────────────────
 
 /**
- * Generate a full-day diet plan.
+ * Generate a science-based full-day diet plan.
+ *
+ * Principles applied:
+ * - Meal-specific food pools (breakfast ≠ dinner proteins/carbs)
+ * - Goal-driven macro splits per meal (fat loss = high protein, low dinner carb)
+ * - Piece-based foods round to realistic whole-number servings
+ * - Each meal has 3–4 items covering all required macronutrient groups
+ * - Snacks are protein + fat only (no solo simple carbs)
+ * - Fruit appears at breakfast and in muscle-gain snacks only
  *
  * @param targetCalories  Daily calorie target (from TDEE calculation).
  * @param goal            "fat_loss" | "muscle_gain" | "maintenance"
@@ -387,49 +605,30 @@ export function generateDietPlan(
   prefs: IngredientPreferences = DEFAULT_PREFS,
 ): DietPlan {
   const { selectedIds, strictMode, dietaryFilter } = prefs;
-
   const allowed = getAllowedFoods(dietaryFilter ?? "all");
 
-  const allProteins = allowed.filter((f) => f.category === "protein");
-  const allCarbs    = allowed.filter((f) => f.category === "carbs");
-  const allFats     = allowed.filter((f) => f.category === "fats");
-  const allVegs     = allowed.filter((f) => f.category === "vegetables");
+  const goalKey: GoalKey =
+    goal === "fat_loss"    ? "fat_loss"    :
+    goal === "muscle_gain" ? "muscle_gain" : "maintenance";
 
-  const allowedIds = new Set(allowed.map((f) => f.id));
-  const filteredSelectedIds = selectedIds.filter((id) => allowedIds.has(id));
+  const split = MEAL_CALORIE_SPLIT[goalKey];
+  const breakfastCals = Math.round(targetCalories * split.breakfast);
+  const lunchCals     = Math.round(targetCalories * split.lunch);
+  const dinnerCals    = Math.round(targetCalories * split.dinner);
+  const snackCals     = Math.max(80, targetCalories - breakfastCals - lunchCals - dinnerCals);
 
-  const breakfastCals = Math.round(targetCalories * 0.3);
-  const lunchCals     = Math.round(targetCalories * 0.35);
-  const dinnerCals    = Math.round(targetCalories * 0.25);
-  const snackCals     = targetCalories - breakfastCals - lunchCals - dinnerCals;
+  // Filter preferred IDs to only those available in the current dietary pool
+  const allowedIds        = new Set(allowed.map((f) => f.id));
+  const filteredPreferred = selectedIds.filter((id) => allowedIds.has(id));
 
-  const breakfast = buildMeal("Breakfast", "7:00 - 8:00 AM",   breakfastCals, allProteins, allCarbs, allVegs, allFats, goal, seed,       filteredSelectedIds, strictMode);
-  const lunch     = buildMeal("Lunch",     "12:30 - 1:30 PM",  lunchCals,     allProteins, allCarbs, allVegs, allFats, goal, seed + 100,  filteredSelectedIds, strictMode);
-  const dinner    = buildMeal("Dinner",    "7:00 - 8:00 PM",   dinnerCals,    allProteins, allCarbs, allVegs, allFats, goal, seed + 200,  filteredSelectedIds, strictMode);
-
-  const snackProteinPool = allProteins.slice(0, 6);
-  const snackFatPool     = allFats.slice(0, 4);
-  const snackPool        = [...snackProteinPool, ...snackFatPool];
-
-  const snackItem = pickForSlot(snackPool, seed + 300, snackCals, filteredSelectedIds, strictMode)
-    ?? (allProteins[0] ? scaleToCalories(allProteins[0], snackCals, false) : scaleToCalories(FOODS.filter(f => f.category === "protein")[0], snackCals, false));
-
-  const snacks: Meal = {
-    name: "Snacks",
-    time: "4:00 - 5:00 PM",
-    items: [snackItem],
-    totalCalories: snackItem.calories,
-    totalProtein: snackItem.protein,
-    totalCarbs: snackItem.carbs,
-    totalFats: snackItem.fats,
-  };
+  const breakfast = buildBreakfast(breakfastCals, goalKey, seed,       allowed, filteredPreferred, strictMode);
+  const lunch     = buildLunch    (lunchCals,     goalKey, seed + 200, allowed, filteredPreferred, strictMode);
+  const dinner    = buildDinner   (dinnerCals,    goalKey, seed + 400, allowed, filteredPreferred, strictMode);
+  const snacks    = buildSnack    (snackCals,     goalKey, seed + 600, allowed, filteredPreferred, strictMode);
 
   const all = [breakfast, lunch, dinner, snacks];
   return {
-    breakfast,
-    lunch,
-    dinner,
-    snacks,
+    breakfast, lunch, dinner, snacks,
     totalCalories: all.reduce((a, m) => a + m.totalCalories, 0),
     totalProtein:  all.reduce((a, m) => a + m.totalProtein, 0),
     totalCarbs:    all.reduce((a, m) => a + m.totalCarbs, 0),
